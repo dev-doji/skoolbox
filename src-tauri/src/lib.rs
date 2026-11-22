@@ -47,6 +47,10 @@ pub fn run() {
             // bundled Qwen model on first run — so the app works with no manual
             // Ollama install and no internet. Best-effort; never blocks the UI.
             let ollama_child = ai::runtime::ensure_ollama(app.handle());
+            // If the app is ever killed rather than closed, the OS stops the helper too.
+            if let Some(child) = &ollama_child {
+                ai::jobobject::tie_to_app(child);
+            }
             app.manage(ai::runtime::OllamaProcess(Mutex::new(ollama_child)));
 
             if cfg!(debug_assertions) {

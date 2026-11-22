@@ -15,7 +15,8 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (!isTauri) {
-    throw new Error(`Tauri not available: ${cmd}`)
+    // A plain string, like Tauri's own rejections, so screens display it as is.
+    throw 'This feature needs the SkoolBox desktop app. The web version is a demo for now.'
   }
   const { invoke: tauriInvoke } = await import('@tauri-apps/api/core')
   return tauriInvoke<T>(cmd, args)
@@ -384,7 +385,7 @@ export async function askStudentTutor(data: {
   if (!isTauri) {
     // Browser fallback: simple mock response
     const lastMsg = data.messages[data.messages.length - 1]?.[1] || ''
-    return `Great question about "${data.topic}"! Let me explain...\n\nThis is a demo response in browser mode. In the full Tauri app, the AI tutor will give you a detailed, step-by-step explanation tailored to your ${data.classLevel} level.\n\nYou asked: "${lastMsg}"\n\nTry running the app with \`npm run tauri:dev\` and set your Claude API key in Settings to get real AI tutoring!`
+    return `This is a sample reply, because you're using the online demo.\n\nYou asked: "${lastMsg}"\n\nIn the SkoolBox desktop app, Martha works fully offline and gives a step-by-step explanation for your class level. Download it from skoolbox.xyz to try the real tutor.`
   }
   return invoke<string>('ask_student_tutor', data)
 }
