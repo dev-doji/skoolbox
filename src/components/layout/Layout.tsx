@@ -17,6 +17,7 @@ import DemoBanner from './DemoBanner'
 import PageLoading from './PageLoading'
 import SettingsModal from '../settings/SettingsModal'
 import { useSettingsStore } from '../../stores/useSettingsStore'
+import { useSidebarStore } from '../../stores/useSidebarStore'
 
 const groups: SidebarGroup[] = [
   {
@@ -41,25 +42,34 @@ const groups: SidebarGroup[] = [
 export default function Layout({ children }: { children: ReactNode }) {
   const loadSettings = useSettingsStore((s) => s.loadSettings)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const collapsed = useSidebarStore((s) => s.collapsed)
 
   useEffect(() => {
     loadSettings()
   }, [loadSettings])
 
   return (
-    <div className="min-h-screen bg-bg-app lg:pl-64">
+    <div
+      className={`min-h-screen bg-bg-app transition-[padding-left] duration-200 motion-reduce:transition-none ${
+        collapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+      }`}
+    >
       <Sidebar
         groups={groups}
         roleLabel="Teacher"
-        footer={
+        footer={(isCollapsed) => (
           <button
             onClick={() => setSettingsOpen(true)}
-            className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+            title={isCollapsed ? 'Settings' : undefined}
+            aria-label={isCollapsed ? 'Settings' : undefined}
+            className={`flex min-h-[44px] w-full items-center rounded-lg text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white ${
+              isCollapsed ? 'justify-center' : 'gap-3 px-3'
+            }`}
           >
-            <Settings className="h-5 w-5" aria-hidden="true" />
-            Settings
+            <Settings className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {!isCollapsed && 'Settings'}
           </button>
-        }
+        )}
       />
       <DemoBanner />
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">

@@ -355,10 +355,13 @@ pub fn get_class_overview(
     let working = band_count(50.0, 80.0);
     let needs_att = band_count(f64::MIN, 50.0);
 
+    // Topics the teacher has actually taught to this class. This used to count every
+    // topic in the built-in curriculum, so a brand-new class showed e.g. 23.
     let total_work: i32 = conn
         .query_row(
             "SELECT COUNT(*) FROM topics t
-             JOIN subjects s ON s.id = t.subject_id WHERE s.class_level = ?1",
+             JOIN subjects s ON s.id = t.subject_id
+             WHERE s.class_level = ?1 AND COALESCE(t.is_taught, 0) = 1",
             [&class_level],
             |row| row.get(0),
         )

@@ -5,6 +5,7 @@ import { BookOpen, ClipboardCheck, Home, MessageCircle, TrendingUp } from 'lucid
 import Sidebar, { type SidebarGroup } from './Sidebar';
 import DemoBanner from './DemoBanner';
 import PageLoading from './PageLoading';
+import { useSidebarStore } from '../../stores/useSidebarStore';
 
 const groups: SidebarGroup[] = [
   {
@@ -19,8 +20,13 @@ const groups: SidebarGroup[] = [
 ];
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
+  const collapsed = useSidebarStore((s) => s.collapsed);
   return (
-    <div className="min-h-screen bg-bg-app lg:pl-64">
+    <div
+      className={`min-h-screen bg-bg-app transition-[padding-left] duration-200 motion-reduce:transition-none ${
+        collapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+      }`}
+    >
       <Sidebar groups={groups} roleLabel="Student" />
       <DemoBanner />
       <main className="mx-auto max-w-[1280px]">
