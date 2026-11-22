@@ -1,6 +1,6 @@
 import { Hono, type Context, type Next } from "hono";
 import { cors } from "hono/cors";
-import { getCookie, setCookie } from "hono/cookie";
+import { getCookie } from "hono/cookie";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { z } from "zod";
 import {
@@ -102,8 +102,14 @@ async function requireUser(c: Ctx, next: Next) {
   if (!row || row.student_status === "suspended") {
     return c.json({ error: "Please sign in." }, 401);
   }
-  const { student_status: _ignored, ...user } = row;
-  c.set("user", user as SessionUser);
+  c.set("user", {
+    id: row.id,
+    school_id: row.school_id,
+    username: row.username,
+    full_name: row.full_name,
+    role: row.role,
+    student_id: row.student_id,
+  } as SessionUser);
   await next();
 }
 
