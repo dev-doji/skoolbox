@@ -18,7 +18,10 @@
 ; Ollama the user runs elsewhere is left alone. $$ is NSIS's escape for a literal $.
 !macro SKOOLBOX_STOP_RUNNING
   DetailPrint "Closing SkoolBox if it is running..."
-  nsExec::Exec `powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Process -Name ollama,schoolbox -ErrorAction SilentlyContinue | Where-Object { $$_.Path -like '$INSTDIR\*' } | Stop-Process -Force"`
+  ; Uses CIM, not Get-Process: this installer is 32-bit, so its PowerShell is 32-bit too,
+  ; and a 32-bit process cannot read the path of the 64-bit ollama.exe. Get-Process
+  ; returned an empty path and stopped nothing; ExecutablePath from CIM works for both.
+  nsExec::Exec `powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { ($$_.Name -eq 'ollama.exe' -or $$_.Name -eq 'schoolbox.exe') -and $$_.ExecutablePath -like '$INSTDIR\*' } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force }"`
   Pop $0
   ; Give Windows a moment to release the file handles.
   Sleep 1500
@@ -26,6 +29,24 @@
 
 !macro NSIS_HOOK_PREINSTALL
   !insertmacro SKOOLBOX_STOP_RUNNING
+
+  ; Clear out an older install's bundled AI runtime before the new one is written. A
+  ; failed or half-finished earlier install leaves no uninstaller or registry entry, so
+  ; Windows has nothing to uninstall and stale locked files would block this one. Only
+  ; the runtime folder goes: the database and AI model live in the app-data folder
+  ; (%APPDATA%\com.foniolabs.skoolbox) and are never touched. Retries a few times
+  ; because Windows can take a moment to release a stopped program's files.
+  DetailPrint "Removing the old AI runtime..."
+  StrCpy $R9 0
+  skoolbox_wipe_runtime:
+    RMDir /r "$INSTDIR\runtime"
+    IfFileExists "$INSTDIR\runtime\*.*" 0 skoolbox_runtime_gone
+    IntOp $R9 $R9 + 1
+    IntCmp $R9 5 skoolbox_runtime_gone 0 skoolbox_runtime_gone
+    Sleep 1000
+    !insertmacro SKOOLBOX_STOP_RUNNING
+    Goto skoolbox_wipe_runtime
+  skoolbox_runtime_gone:
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
