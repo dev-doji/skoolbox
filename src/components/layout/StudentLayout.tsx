@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, type ReactNode } from 'react';
-import { BookOpen, ClipboardCheck, Home, TrendingUp } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Home, MessageCircle, TrendingUp } from 'lucide-react';
 import Sidebar, { type SidebarGroup } from './Sidebar';
 import DemoBanner from './DemoBanner';
 import PageLoading from './PageLoading';
@@ -12,6 +12,7 @@ const groups: SidebarGroup[] = [
       { label: 'Home', to: '/student', icon: Home, end: true },
       { label: 'My Subjects', to: '/student/subjects', icon: BookOpen },
       { label: 'Quizzes', to: '/student/quizzes', icon: ClipboardCheck },
+      { label: 'Ask Martha', to: '/student/ask-martha', icon: MessageCircle },
       { label: 'My Progress', to: '/student/progress', icon: TrendingUp },
     ],
   },

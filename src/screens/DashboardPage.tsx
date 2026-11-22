@@ -4,6 +4,7 @@ import ClassScoreCard from '../components/dashboard/ClassScoreCard'
 import PerformanceBuckets from '../components/dashboard/PerformanceBuckets'
 import StudentProficiencyTable from '../components/dashboard/StudentProficiencyTable'
 import StudentEditModal from '../components/dashboard/StudentEditModal'
+import { useConfirm } from '../components/shared/useConfirm'
 import {
   getAllStudents, getClassOverview, getStudentProgress, deleteStudent, setStudentStatus,
   type Student, type ClassOverview, type StudentProgress,
@@ -15,6 +16,7 @@ export interface StudentWithProgress {
 }
 
 export default function DashboardPage() {
+  const confirm = useConfirm()
   const [selectedClass, setSelectedClass] = useState('Pry 5')
   const [overview, setOverview] = useState<ClassOverview | null>(null)
   const [studentsWithProgress, setStudentsWithProgress] = useState<StudentWithProgress[]>([])
@@ -49,7 +51,13 @@ export default function DashboardPage() {
   }, [fetchData])
 
   const handleDeleteStudent = async (studentId: string, name: string) => {
-    if (!confirm(`Delete ${name} and all their data? This cannot be undone.`)) return
+    const ok = await confirm({
+      title: `Delete ${name}?`,
+      message: `${name} and all their data will be removed. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    })
+    if (!ok) return
     try {
       await deleteStudent(studentId)
       await fetchData()
@@ -61,7 +69,13 @@ export default function DashboardPage() {
   const handleToggleSuspend = async (studentId: string, name: string, currentStatus: string) => {
     const next = currentStatus === 'suspended' ? 'active' : 'suspended'
     const verb = next === 'suspended' ? 'Suspend' : 'Reactivate'
-    if (!confirm(`${verb} ${name}?${next === 'suspended' ? ' They will no longer be able to log in.' : ''}`)) return
+    const ok = await confirm({
+      title: `${verb} ${name}?`,
+      message: next === 'suspended' ? 'They will no longer be able to log in.' : 'They will be able to log in again.',
+      confirmLabel: verb,
+      tone: next === 'suspended' ? 'danger' : 'default',
+    })
+    if (!ok) return
     try {
       await setStudentStatus(studentId, next)
       await fetchData()

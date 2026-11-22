@@ -5,6 +5,7 @@ import {
   GraduationCap, Calendar,
 } from 'lucide-react';
 import Button from '../components/shared/Button';
+import { useConfirm } from '../components/shared/useConfirm';
 import CustomDropdown from '../components/shared/CustomDropdown';
 import {
   getSubjects, getTermPlans, createTermPlan, deleteTermPlan,
@@ -27,6 +28,7 @@ const classOptions = [
 const yearOptions = ['2024/2025', '2025/2026', '2026/2027'].map((y) => ({ label: y, value: y }));
 
 export default function CurriculumPlannerPage() {
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const [plans, setPlans] = useState<TermPlan[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -82,7 +84,13 @@ export default function CurriculumPlannerPage() {
 
   const handleDelete = async (planId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm('Delete this term plan and all its topics?')) return;
+    const ok = await confirm({
+      title: 'Delete this term plan?',
+      message: 'The plan and all its topics will be removed.',
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setDeletingId(planId);
     try {
       await deleteTermPlan(planId);

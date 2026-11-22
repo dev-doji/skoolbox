@@ -14,6 +14,7 @@ import {
 } from '../lib/tauri/commands';
 import CustomDropdown from '../components/shared/CustomDropdown';
 import Button from '../components/shared/Button';
+import { useConfirm } from '../components/shared/useConfirm';
 
 const classLevelOptions = [
   { label: 'Pry 5', value: 'Pry 5' },
@@ -41,6 +42,7 @@ const sourceTypeLabels: Record<string, string> = {
 };
 
 export default function CurriculumLibraryPage() {
+  const confirm = useConfirm();
   const [docs, setDocs] = useState<CurriculumDocument[]>([]);
   const [stats, setStats] = useState<CurriculumStats>({ documents: 0, chunks: 0 });
   const [subjectOptions, setSubjectOptions] = useState<{ label: string; value: string }[]>([]);
@@ -82,7 +84,13 @@ export default function CurriculumLibraryPage() {
     setErrorMsg(''); setSuccessMsg(''); setPackBusy(true);
     try {
       const json = await file.text();
-      const replace = confirm('Replace the existing curriculum with this pack?\n\nOK = replace (recommended for an official update)\nCancel = add to what is already here');
+      const replace = await confirm({
+        title: 'Import curriculum pack',
+        message: 'Replace the existing curriculum with this pack, or add it to what is already here?\n\nReplace is recommended for an official update.',
+        confirmLabel: 'Replace',
+        cancelLabel: 'Add to existing',
+        dismissible: false,
+      });
       const summary = await importCurriculumPack(json, replace);
       setSuccessMsg(`Imported ${summary.documents} document${summary.documents === 1 ? '' : 's'} (${summary.chunks} passages)${summary.replaced ? ', replacing the old curriculum' : ''}.`);
       await loadAll();
@@ -190,7 +198,13 @@ export default function CurriculumLibraryPage() {
   };
 
   const handleDelete = async (doc: CurriculumDocument) => {
-    if (!confirm(`Remove "${doc.title}" from the library? Martha will no longer use it.`)) return;
+    const ok = await confirm({
+      title: `Remove "${doc.title}"?`,
+      message: 'It will be removed from the library and Martha will no longer use it.',
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await deleteCurriculumDocument(doc.id);
       await loadAll();

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Volume2, Sparkles, BookOpen, ChevronRight } from 'lucide-react';
 import { useNavigate } from '../../lib/router';
 import Button from '../shared/Button';
@@ -8,7 +7,14 @@ interface ContextPanelProps {
   onTopicSelect: (topic: string) => void;
   currentSubject: string | null;
   onSubjectChange: (subject: string) => void;
+  currentLevel: string;
   onLevelChange: (level: string) => void;
+  /** Students are fixed to their own class, so the level is shown but not editable. */
+  lockLevel?: boolean;
+  readAloud: boolean;
+  onReadAloudChange: (on: boolean) => void;
+  /** Where "Generate Quiz" goes: it differs for teachers and students. */
+  quizPath: string;
 }
 
 const quickTopics = [
@@ -44,9 +50,13 @@ export default function ContextPanel({
   onTopicSelect,
   currentSubject,
   onSubjectChange,
+  currentLevel,
   onLevelChange,
+  lockLevel = false,
+  readAloud,
+  onReadAloudChange,
+  quizPath,
 }: ContextPanelProps) {
-  const [readAloud, setReadAloud] = useState(false);
   const navigate = useNavigate();
 
   return (
@@ -90,18 +100,22 @@ export default function ContextPanel({
       {/* Class Level */}
       <div className="p-5 border-b border-gray-100">
         <h3 className="text-sm font-semibold text-text-primary mb-3">Class Level</h3>
-        <CustomDropdown
-          options={classLevelOptions}
-          value=""
-          onChange={onLevelChange}
-          placeholder="Select level"
-        />
+        {lockLevel ? (
+          <p className="text-sm text-text-secondary">{currentLevel || 'Your class'}</p>
+        ) : (
+          <CustomDropdown
+            options={classLevelOptions}
+            value={currentLevel}
+            onChange={onLevelChange}
+            placeholder="Select level"
+          />
+        )}
       </div>
 
       {/* Actions */}
       <div className="p-5 flex flex-col gap-3">
         <button
-          onClick={() => setReadAloud(!readAloud)}
+          onClick={() => onReadAloudChange(!readAloud)}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 ${
             readAloud
               ? 'bg-primary text-white'
@@ -116,7 +130,7 @@ export default function ContextPanel({
           variant="outline"
           size="sm"
           fullWidth
-          onClick={() => navigate('/quizzes')}
+          onClick={() => navigate(quizPath)}
           className="flex items-center justify-center gap-2"
         >
           <Sparkles className="w-4 h-4" />

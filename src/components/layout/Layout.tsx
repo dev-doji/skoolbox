@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Library,
+  MessageCircle,
   Settings,
   UserPlus,
 } from 'lucide-react'
@@ -25,6 +26,7 @@ const groups: SidebarGroup[] = [
       { label: 'Teach', to: '/teach', icon: GraduationCap },
       { label: 'Assess', to: '/assess', icon: ClipboardCheck },
       { label: 'Monitor', to: '/monitor', icon: BarChart3 },
+      { label: 'Ask Martha', to: '/ask-martha', icon: MessageCircle },
     ],
   },
   {

@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/plus-jakarta-sans'
 import '../index.css'
 import PageLoading from '@/components/layout/PageLoading'
+import { ConfirmProvider } from '@/components/shared/ConfirmDialog'
 
 export const metadata: Metadata = {
   title: 'SkoolBox',
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Suspense fallback={<PageLoading />}>{children}</Suspense>
+        <ConfirmProvider>
+          <Suspense fallback={<PageLoading />}>{children}</Suspense>
+        </ConfirmProvider>
       </body>
     </html>
   )

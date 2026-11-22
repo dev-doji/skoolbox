@@ -4,6 +4,7 @@ import { getAllUsers, enrollStudents, deleteUser } from '../lib/tauri/commands';
 import type { User } from '../lib/tauri/commands';
 import CustomDropdown from '../components/shared/CustomDropdown';
 import Button from '../components/shared/Button';
+import { useConfirm } from '../components/shared/useConfirm';
 
 const classLevelOptions = [
   { label: 'Pry 5', value: 'Pry 5' },
@@ -23,6 +24,7 @@ interface NewStudent {
 }
 
 export default function EnrollStudentsPage() {
+  const confirm = useConfirm();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
@@ -99,7 +101,13 @@ export default function EnrollStudentsPage() {
   };
 
   const handleDeleteUser = async (userId: string, name: string) => {
-    if (!window.confirm(`Remove ${name} from the system?`)) return;
+    const ok = await confirm({
+      title: `Remove ${name}?`,
+      message: `${name} will be removed from the system.`,
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await deleteUser(userId);
       await loadUsers();

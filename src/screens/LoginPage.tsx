@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from '../lib/router';
 import { LogIn, Eye, EyeOff, User, Lock, GraduationCap } from 'lucide-react';
-import { login } from '../lib/tauri/commands';
+import { login, isTauri } from '../lib/tauri/commands';
 import { useAuthStore } from '../stores/useAuthStore';
 import logo from '../assets/logo.svg';
 import AuthShell from '../components/auth/AuthShell';
@@ -131,18 +131,20 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Demo credentials */}
-          <div className="mt-4 p-3 bg-bg-secondary rounded-[12px]">
-            <p className="text-xs font-medium text-text-secondary mb-1">Demo Credentials:</p>
-            <div className="flex gap-4 text-xs text-text-muted">
-              <div>
-                <span className="font-medium">Teacher:</span> teacher / teacher123
-              </div>
-              <div>
-                <span className="font-medium">Student:</span> amina / student123
+          {/* Demo credentials: only the online demo has them. The installed app starts empty. */}
+          {!isTauri && (
+            <div className="mt-4 p-3 bg-bg-secondary rounded-[12px]">
+              <p className="text-xs font-medium text-text-secondary mb-1">Demo Credentials:</p>
+              <div className="flex gap-4 text-xs text-text-muted">
+                <div>
+                  <span className="font-medium">Teacher:</span> teacher / teacher123
+                </div>
+                <div>
+                  <span className="font-medium">Student:</span> amina / student123
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </AuthShell>
